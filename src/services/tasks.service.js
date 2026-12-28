@@ -18,6 +18,10 @@ function getById(id){
 }
 
 function validate(data,partial = false){
+    if(!data || typeof data !== 'object'){
+        throw new HttpError(400, 'Request body must be JSON');
+    }
+
     if(!partial || data.title !== undefined){
         if(typeof data.title !== 'string' || data.title.trim()=== ''){
             throw new HttpError(400, 'title is required');
@@ -32,7 +36,7 @@ function validate(data,partial = false){
         throw new HttpError(400, `priority must be one of ${PRIORITIES.join(', ')}`);
     }
 
-    if(data.dueDate !== undefined && isNaN(Date.parse(data.dueDate))){
+    if(data.dueDate !== null && isNaN(Date.parse(data.dueDate))){
         throw new HttpError(400,'dueDate must be a valid date, eg. 2026-12-12');
     }
 }
@@ -41,7 +45,7 @@ function create(data){
     validate(data);
     const task = {id: nextId++, title: data.title.trim(), status: data.status ||
                 'todo', priority: data.priority || 'medium', dueDate: data.dueDate ||
-                null, projectId: data.projectId ?? null
+                null, projectId: data.projectId != null ? Number(data.projectId) : null
     };
     tasks.push(task);
     return task;
@@ -50,7 +54,10 @@ function create(data){
 function update(id,data){
     validate(data,true);
     const task = getById(id);
-    Object.assign(task,data);
+    const {id: _ignored, ...changes} = data;
+    if(changes.title !== undefined) changes.title = changes.title.trim();
+
+    Object.assign(task,changes);
     return task;
 }
 
