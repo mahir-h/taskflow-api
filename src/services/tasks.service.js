@@ -36,7 +36,7 @@ function validate(data,partial = false){
         throw new HttpError(400, `priority must be one of ${PRIORITIES.join(', ')}`);
     }
 
-    if(data.dueDate !== null && isNaN(Date.parse(data.dueDate))){
+    if(data.dueDate !== undefined && data.dueDate !== null && isNaN(Date.parse(data.dueDate))){
         throw new HttpError(400,'dueDate must be a valid date, eg. 2026-12-12');
     }
 }
