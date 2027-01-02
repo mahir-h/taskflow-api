@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  name      String
+  projects  Project[]
+  createdAt DateTime  @default(now())
+}
+
+model Project {
+  id      Int    @id @default(autoincrement())
+  name    String
+  owner   User   @relation(fields: [ownerId], references: [id])
+  ownerId Int
+  tasks   Task[]
+}
+
+model Task {
+  id        Int       @id @default(autoincrement())
+  title     String
+  status    String    @default("todo")   // todo | doing | done
+  priority  Int       @default(2)        // 1 = high, 3 = low
+  dueDate   DateTime?                    // ? means optional
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId Int
+  createdAt DateTime  @default(now())
+}

@@ -1,9 +1,11 @@
-const router = require('express').Router();
-const c = require('../controllers/tasks.controller');
-router.get('/', c.list);
-router.get('/:id',c.getById);
-router.post('/',c.create);
-router.patch('/:id', c.update);
-router.delete('/:id', c.remove);
+const express = require('express');
+const router = express.Router();
+const tasksController = require('../controllers/tasks.controller');
+
+router.get('/', tasksController.listTasks);
+router.get('/:id', tasksController.getTask);
+router.post('/', tasksController.createTask);
+router.put('/:id', tasksController.updateTask);
+router.delete('/:id', tasksController.deleteTask);
 
 module.exports = router;
